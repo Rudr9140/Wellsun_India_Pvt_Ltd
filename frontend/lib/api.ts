@@ -1,5 +1,11 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
-export const MEDIA_BASE = process.env.NEXT_PUBLIC_MEDIA_BASE_URL || "http://localhost:8000";
+function normalizeApiUrl(raw?: string): string {
+  const base = (raw || "http://localhost:8000/api/v1").trim().replace(/\/+$/, "");
+  if (base.endsWith("/api/v1")) return base;
+  return `${base}/api/v1`;
+}
+
+export const API_URL = normalizeApiUrl(process.env.NEXT_PUBLIC_API_URL);
+export const MEDIA_BASE = (process.env.NEXT_PUBLIC_MEDIA_BASE_URL || API_URL.replace(/\/api\/v1$/, "")).trim().replace(/\/+$/, "");
 export const DEFAULT_WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919876543210";
 
 export function mediaUrl(path?: string | null): string {
