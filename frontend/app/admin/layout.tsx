@@ -7,7 +7,7 @@ import {
   LayoutDashboard, Pill, FileSpreadsheet, FolderTree, MessageSquareCheck,
   Users2, Image as ImageIcon, FileText, ShieldAlert, Settings, LogOut, ExternalLink
 } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, setStoredToken } from "@/lib/api";
 
 interface AdminUser {
   id: string;
@@ -37,6 +37,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   async function handleLogout() {
     await apiFetch("/admin/auth/logout", { method: "POST" }).catch(() => {});
+    setStoredToken(null);
     router.replace("/admin/login");
   }
 

@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Lock, ShieldCheck } from "lucide-react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, setStoredToken } from "@/lib/api";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -21,7 +21,7 @@ export default function AdminLoginPage() {
     setError("");
     setLoading(true);
     try {
-      const res = await apiFetch<{ requires_2fa: boolean; temp_token?: string }>("/admin/auth/login", {
+      const res = await apiFetch<{ requires_2fa: boolean; temp_token?: string; access_token?: string }>("/admin/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
@@ -29,6 +29,7 @@ export default function AdminLoginPage() {
         setTempToken(res.temp_token);
         setRequires2FA(true);
       } else {
+        if (res.access_token) setStoredToken(res.access_token);
         router.replace("/admin");
       }
     } catch (err: unknown) {
@@ -43,10 +44,11 @@ export default function AdminLoginPage() {
     setError("");
     setLoading(true);
     try {
-      await apiFetch("/admin/auth/2fa/verify", {
+      const res = await apiFetch<{ access_token?: string }>("/admin/auth/2fa/verify", {
         method: "POST",
         body: JSON.stringify({ temp_token: tempToken, code: totpCode }),
       });
+      if (res.access_token) setStoredToken(res.access_token);
       router.replace("/admin");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Invalid 2FA code");

@@ -14,12 +14,33 @@ export function whatsappUrl(number?: string, text?: string): string {
   return `https://wa.me/${num}?text=${msg}`;
 }
 
+export function getStoredToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return sessionStorage.getItem("wellsun_token");
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (token) sessionStorage.setItem("wellsun_token", token);
+    else sessionStorage.removeItem("wellsun_token");
+  } catch {
+    // ignore
+  }
+}
+
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = getStoredToken();
   const res = await fetch(`${API_URL}${path}`, {
     ...init,
     credentials: "include",
     headers: {
       ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers || {}),
     },
   });
